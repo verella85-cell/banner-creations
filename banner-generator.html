@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generatore Banner Promozionali</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700;900&family=Bebas+Neue&family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: #333;
+    --text: #f0f0f0;
+    --text-muted: #888;
+    --accent: #ff3b30;
+    --accent2: #ff9500;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  header h1 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #ff3b30, #ff9500);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .badge {
+    background: #ff3b30;
+    color: white;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    min-height: calc(100vh - 60px);
+  }
+
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .panel-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .preset-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .preset-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .preset-btn:hover { background: #2d2d2d; border-color: var(--accent); }
+  .preset-btn.active { background: #2d0a08; border-color: var(--accent); color: #ff6b5b; }
+
+  .preset-icon {
+    font-size: 1.1rem;
+    min-width: 24px;
+    text-align: center;
+  }
+
+  .section { display: flex; flex-direction: column; }
+
+  .custom-text-wrapper {
+    position: relative;
+  }
+
+  textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.85rem;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  textarea:focus { border-color: var(--accent); }
+
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .theme-btn {
+    aspect-ratio: 2/1;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .theme-btn.active { border-color: white; }
+  .theme-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .theme-btn.active::after {
+    content: '✓';
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.25);
+  }
+
+  .shape-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .shape-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .shape-btn:hover { border-color: var(--accent); }
+  .shape-btn.active { background: #2d0a08; border-color: var(--accent); color: #ff6b5b; }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .slider-row label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    min-width: 90px;
+  }
+
+  .slider-row input[type=range] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .slider-val {
+    font-size: 0.72rem;
+    font-weight: 700;
+    min-width: 32px;
+    text-align: right;
+    color: var(--text);
+  }
+
+  .font-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .font-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.72rem;
+    text-align: center;
+    transition: all 0.15s;
+    font-weight: 700;
+  }
+
+  .font-btn:hover { border-color: var(--accent); }
+  .font-btn.active { background: #2d0a08; border-color: var(--accent); color: #ff6b5b; }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0.5rem 0;
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 2rem;
+    gap: 1.5rem;
+    background: #080808;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  canvas {
+    border-radius: 12px;
+    max-width: 100%;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 20px 60px rgba(0,0,0,0.6);
+  }
+
+  .size-tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--surface);
+    padding: 5px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .size-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 6px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+  }
+
+  .size-tab:hover { color: var(--text); }
+  .size-tab.active { background: var(--accent); color: white; }
+
+  .download-btn {
+    background: linear-gradient(135deg, #ff3b30, #ff6b00);
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Oswald', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .download-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(255,59,48,0.4); }
+  .download-btn:active { transform: translateY(0); }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .secondary-btn {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 11px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: all 0.15s;
+  }
+
+  .secondary-btn:hover { background: var(--surface2); border-color: var(--text-muted); }
+
+  .color-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .color-swatch {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .color-swatch.active::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: white;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+  }
+
+  .color-swatch:hover { transform: scale(1.15); border-color: white; }
+
+  input[type="color"] {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid var(--border);
+    background: none;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Banner Creator</h1>
+  <span class="badge">Pro</span>
+</header>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- PRESETS -->
+    <div class="section">
+      <div class="panel-label">Testi Preimpostati</div>
+      <div class="preset-grid" id="presetGrid">
+        <button class="preset-btn active" data-text="3×2 SU TUTTI I PRODOTTI OGGI!" onclick="selectPreset(this)">
+          <span class="preset-icon">🔥</span> 3×2 su tutti i prodotti oggi!
+        </button>
+        <button class="preset-btn" data-text="20% DI SCONTO!" onclick="selectPreset(this)">
+          <span class="preset-icon">🏷️</span> 20% di sconto!
+        </button>
+        <button class="preset-btn" data-text="50% DI SCONTO!" onclick="selectPreset(this)">
+          <span class="preset-icon">💥</span> 50% di sconto!
+        </button>
+        <button class="preset-btn" data-text="40% DI SCONTO!" onclick="selectPreset(this)">
+          <span class="preset-icon">⚡</span> 40% di sconto!
+        </button>
+        <button class="preset-btn" data-text="SCONTO ONLINE\nSU QUESTO PRODOTTO\nDEL 15%!" onclick="selectPreset(this)">
+          <span class="preset-icon">🛒</span> Sconto online 15% su questo prodotto
+        </button>
+        <button class="preset-btn" data-text="ISCRIVITI ONLINE\nE OTTIENI IL 10%\nDI SCONTO!" onclick="selectPreset(this)">
+          <span class="preset-icon">✉️</span> Iscriviti online — sconto 10%!
+        </button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- CUSTOM TEXT -->
+    <div class="section">
+      <div class="panel-label">Testo Personalizzato</div>
+      <div class="custom-text-wrapper">
+        <textarea id="bannerText" placeholder="Scrivi il tuo testo...&#10;Usa Invio per andare a capo" oninput="render()">3×2 SU TUTTI I PRODOTTI OGGI!</textarea>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- THEME -->
+    <div class="section">
+      <div class="panel-label">Tema Colori</div>
+      <div class="theme-grid" id="themeGrid">
+        <div class="theme-btn active" data-theme="0" style="background: linear-gradient(135deg,#c0392b,#e74c3c)" onclick="selectTheme(this)"></div>
+        <div class="theme-btn" data-theme="1" style="background: linear-gradient(135deg,#e67e22,#f39c12)" onclick="selectTheme(this)"></div>
+        <div class="theme-btn" data-theme="2" style="background: linear-gradient(135deg,#27ae60,#2ecc71)" onclick="selectTheme(this)"></div>
+        <div class="theme-btn" data-theme="3" style="background: linear-gradient(135deg,#2980b9,#3498db)" onclick="selectTheme(this)"></div>
+        <div class="theme-btn" data-theme="4" style="background: linear-gradient(135deg,#8e44ad,#9b59b6)" onclick="selectTheme(this)"></div>
+        <div class="theme-btn" data-theme="5" style="background: linear-gradient(135deg,#1a1a1a,#333)" onclick="selectTheme(this)"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- SHAPE -->
+    <div class="section">
+      <div class="panel-label">Stile Banner</div>
+      <div class="shape-grid">
+        <button class="shape-btn active" data-shape="full" onclick="selectShape(this)">Pieno</button>
+        <button class="shape-btn" data-shape="diagonal" onclick="selectShape(this)">Diagonale</button>
+        <button class="shape-btn" data-shape="ribbon" onclick="selectShape(this)">Nastro</button>
+        <button class="shape-btn" data-shape="badge" onclick="selectShape(this)">Badge</button>
+        <button class="shape-btn" data-shape="burst" onclick="selectShape(this)">Esplosione</button>
+        <button class="shape-btn" data-shape="corner" onclick="selectShape(this)">Angolo</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- FONT -->
+    <div class="section">
+      <div class="panel-label">Font</div>
+      <div class="font-grid">
+        <button class="font-btn active" data-font="'Bebas Neue', sans-serif" style="font-family:'Bebas Neue'" onclick="selectFont(this)">BEBAS</button>
+        <button class="font-btn" data-font="'Oswald', sans-serif" style="font-family:'Oswald'" onclick="selectFont(this)">Oswald</button>
+        <button class="font-btn" data-font="'Montserrat', sans-serif" style="font-family:'Montserrat'" onclick="selectFont(this)">Montserrat</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- SLIDERS -->
+    <div class="section">
+      <div class="panel-label">Dimensioni Testo</div>
+      <div class="slider-row">
+        <label>Dimensione</label>
+        <input type="range" min="20" max="120" value="64" id="fontSize" oninput="updateSlider('fontSize','sizeVal'); render()">
+        <span class="slider-val" id="sizeVal">64</span>
+      </div>
+      <div class="slider-row">
+        <label>Interlinea</label>
+        <input type="range" min="80" max="160" value="110" id="lineHeight" oninput="updateSlider('lineHeight','lineVal'); render()">
+        <span class="slider-val" id="lineVal">110%</span>
+      </div>
+      <div class="slider-row">
+        <label>Padding vert.</label>
+        <input type="range" min="0" max="100" value="30" id="paddingV" oninput="updateSlider('paddingV','padVal'); render()">
+        <span class="slider-val" id="padVal">30</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- TEXT COLOR -->
+    <div class="section">
+      <div class="panel-label">Colore Testo</div>
+      <div class="color-row">
+        <div class="color-swatch active" style="background:#ffffff" data-color="#ffffff" onclick="selectTextColor(this)"></div>
+        <div class="color-swatch" style="background:#ffe600" data-color="#ffe600" onclick="selectTextColor(this)"></div>
+        <div class="color-swatch" style="background:#000000; border:2px solid #444" data-color="#000000" onclick="selectTextColor(this)"></div>
+        <div class="color-swatch" style="background:#ffb347" data-color="#ffb347" onclick="selectTextColor(this)"></div>
+        <input type="color" value="#ffffff" id="customTextColor" oninput="setCustomTextColor(this.value)" title="Colore personalizzato">
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MAIN CANVAS AREA -->
+  <div class="main">
+
+    <!-- SIZE TABS -->
+    <div class="size-tabs" id="sizeTabs">
+      <button class="size-tab active" data-w="1080" data-h="220" onclick="selectSize(this)">Story Wide</button>
+      <button class="size-tab" data-w="900" data-h="900" onclick="selectSize(this)">Quadrato</button>
+      <button class="size-tab" data-w="1920" data-h="300" onclick="selectSize(this)">Panoramico</button>
+      <button class="size-tab" data-w="800" data-h="450" onclick="selectSize(this)">16:9</button>
+      <button class="size-tab" data-w="600" data-h="200" onclick="selectSize(this)">Banner</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="c"></canvas>
+
+      <div class="actions">
+        <button class="download-btn" onclick="download()">
+          ⬇ Scarica PNG
+        </button>
+        <button class="secondary-btn" onclick="copyToClipboard()">Copia Immagine</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const THEMES = [
+  { bg1: '#c0392b', bg2: '#e74c3c', accent: '#ff6b6b' },
+  { bg1: '#e67e22', bg2: '#f39c12', accent: '#ffe97a' },
+  { bg1: '#27ae60', bg2: '#2ecc71', accent: '#a8ff9b' },
+  { bg1: '#2980b9', bg2: '#3498db', accent: '#85d4ff' },
+  { bg1: '#8e44ad', bg2: '#9b59b6', accent: '#d4a0ff' },
+  { bg1: '#111', bg2: '#2d2d2d', accent: '#ff3b30' },
+];
+
+let state = {
+  text: '3×2 SU TUTTI I PRODOTTI OGGI!',
+  theme: 0,
+  shape: 'full',
+  font: "'Bebas Neue', sans-serif",
+  fontSize: 64,
+  lineHeight: 110,
+  paddingV: 30,
+  textColor: '#ffffff',
+  canvasW: 1080,
+  canvasH: 220,
+};
+
+function selectPreset(btn) {
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const raw = btn.dataset.text;
+  state.text = raw;
+  document.getElementById('bannerText').value = raw.replace(/\\n/g, '\n');
+  render();
+}
+
+function selectTheme(el) {
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  state.theme = parseInt(el.dataset.theme);
+  render();
+}
+
+function selectShape(btn) {
+  document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.shape = btn.dataset.shape;
+  render();
+}
+
+function selectFont(btn) {
+  document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.font = btn.dataset.font;
+  render();
+}
+
+function selectSize(btn) {
+  document.querySelectorAll('.size-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.canvasW = parseInt(btn.dataset.w);
+  state.canvasH = parseInt(btn.dataset.h);
+  render();
+}
+
+function selectTextColor(el) {
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  state.textColor = el.dataset.color;
+  render();
+}
+
+function setCustomTextColor(val) {
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+  state.textColor = val;
+  render();
+}
+
+function updateSlider(id, outId) {
+  const val = document.getElementById(id).value;
+  state[id] = parseInt(val);
+  const out = document.getElementById(outId);
+  if (outId === 'lineVal') out.textContent = val + '%';
+  else out.textContent = val;
+}
+
+function render() {
+  const textRaw = document.getElementById('bannerText').value;
+  state.text = textRaw;
+
+  const canvas = document.getElementById('c');
+  const W = state.canvasW;
+  const H = state.canvasH;
+  canvas.width = W;
+  canvas.height = H;
+
+  const displayScale = Math.min(1, (window.innerWidth - 360 - 80) / W);
+  canvas.style.width = Math.round(W * displayScale) + 'px';
+  canvas.style.height = Math.round(H * displayScale) + 'px';
+
+  const ctx = canvas.getContext('2d');
+  const theme = THEMES[state.theme];
+
+  ctx.clearRect(0, 0, W, H);
+
+  const shape = state.shape;
+
+  if (shape === 'full') {
+    drawBgFull(ctx, W, H, theme);
+  } else if (shape === 'diagonal') {
+    drawBgDiagonal(ctx, W, H, theme);
+  } else if (shape === 'ribbon') {
+    drawRibbon(ctx, W, H, theme);
+  } else if (shape === 'badge') {
+    drawBadge(ctx, W, H, theme);
+  } else if (shape === 'burst') {
+    drawBurst(ctx, W, H, theme);
+  } else if (shape === 'corner') {
+    drawCorner(ctx, W, H, theme);
+  }
+
+  drawText(ctx, W, H, textRaw, theme);
+}
+
+function drawBgFull(ctx, W, H, theme) {
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, theme.bg1);
+  grad.addColorStop(1, theme.bg2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // decorative stripes
+  ctx.save();
+  ctx.globalAlpha = 0.08;
+  ctx.fillStyle = '#ffffff';
+  for (let i = -H; i < W + H; i += 60) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i + 30, 0);
+    ctx.lineTo(i + 30 - H, H);
+    ctx.lineTo(i - H, H);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawBgDiagonal(ctx, W, H, theme) {
+  ctx.fillStyle = '#111';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(W * 0.65, 0);
+  ctx.lineTo(W * 0.50, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, 0, W * 0.6, H);
+  grad.addColorStop(0, theme.bg1);
+  grad.addColorStop(1, theme.bg2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // thin accent line on the cut
+  ctx.beginPath();
+  ctx.moveTo(W * 0.65, 0);
+  ctx.lineTo(W * 0.50, H);
+  ctx.strokeStyle = theme.accent;
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawRibbon(ctx, W, H, theme) {
+  ctx.fillStyle = 'rgba(0,0,0,0)';
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = 0;
+  const bend = H * 0.15;
+  ctx.beginPath();
+  ctx.moveTo(pad, 0);
+  ctx.lineTo(W - pad, 0);
+  ctx.lineTo(W - pad, H - bend);
+  ctx.lineTo(W / 2, H);
+  ctx.lineTo(pad, H - bend);
+  ctx.closePath();
+
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, theme.bg1);
+  grad.addColorStop(1, theme.bg2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // top highlight line
+  ctx.strokeStyle = theme.accent;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(0, 5);
+  ctx.lineTo(W, 5);
+  ctx.stroke();
+}
+
+function drawBadge(ctx, W, H, theme) {
+  ctx.clearRect(0, 0, W, H);
+  const pad = Math.min(W, H) * 0.04;
+  const r = Math.min(W, H) * 0.12;
+
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, theme.bg1);
+  grad.addColorStop(1, theme.bg2);
+
+  roundRect(ctx, pad, pad, W - pad * 2, H - pad * 2, r);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  roundRect(ctx, pad, pad, W - pad * 2, H - pad * 2, r);
+  ctx.strokeStyle = theme.accent;
+  ctx.lineWidth = 6;
+  ctx.stroke();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+function drawBurst(ctx, W, H, theme) {
+  ctx.clearRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2;
+  const rOuter = Math.max(W, H) * 0.75;
+  const rInner = rOuter * 0.85;
+  const points = 20;
+
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < points * 2; i++) {
+    const angle = (i * Math.PI) / points - Math.PI / 2;
+    const r = i % 2 === 0 ? rOuter : rInner;
+    const x = cx + r * Math.cos(angle);
+    const y = cy + r * Math.sin(angle);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+
+  const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, rOuter);
+  grad.addColorStop(0, theme.bg2);
+  grad.addColorStop(1, theme.bg1);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawCorner(ctx, W, H, theme) {
+  ctx.clearRect(0, 0, W, H);
+
+  // light bg
+  ctx.fillStyle = '#f5f5f5';
+  if (state.theme === 5) ctx.fillStyle = '#222';
+  ctx.fillRect(0, 0, W, H);
+
+  // corner triangle
+  const size = Math.min(W, H) * 1.0;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(size, 0);
+  ctx.lineTo(0, size);
+  ctx.closePath();
+
+  const grad = ctx.createLinearGradient(0, 0, size, size);
+  grad.addColorStop(0, theme.bg1);
+  grad.addColorStop(1, theme.bg2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+}
+
+function drawText(ctx, W, H, textRaw, theme) {
+  const lines = textRaw.split('\n').filter(l => l.trim() !== '');
+  const fs = state.fontSize;
+  const lhFactor = state.lineHeight / 100;
+  const lineH = fs * lhFactor;
+  const totalH = lines.length * lineH;
+  const padV = state.paddingV;
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // font weight
+  let fontWeight = '900';
+  if (state.font.includes('Bebas')) fontWeight = '400';
+
+  ctx.font = `${fontWeight} ${fs}px ${state.font}`;
+  ctx.fillStyle = state.textColor;
+
+  // shadow for readability
+  if (state.shape === 'corner' && state.theme !== 5) {
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 8;
+  } else {
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 3;
+  }
+
+  const startY = H / 2 - totalH / 2 + lineH / 2 + padV / 2 - padV / 2;
+
+  lines.forEach((line, i) => {
+    ctx.fillText(line.toUpperCase(), W / 2, startY + i * lineH);
+  });
+
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+}
+
+function download() {
+  const canvas = document.getElementById('c');
+  const link = document.createElement('a');
+  const textSlug = state.text.replace(/[^a-zA-Z0-9]/g,'_').slice(0,20);
+  link.download = `banner_${textSlug}_${state.canvasW}x${state.canvasH}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+async function copyToClipboard() {
+  const canvas = document.getElementById('c');
+  canvas.toBlob(async blob => {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
+      alert('Immagine copiata negli appunti!');
+    } catch {
+      alert('Copia non supportata. Usa il pulsante Scarica.');
+    }
+  });
+}
+
+// init
+updateSlider('fontSize','sizeVal');
+updateSlider('lineHeight','lineVal');
+updateSlider('paddingV','padVal');
+render();
+window.addEventListener('resize', render);
+
+document.getElementById('bannerText').addEventListener('input', () => {
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  render();
+});
+</script>
+</body>
+</html>
